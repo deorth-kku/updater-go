@@ -184,7 +184,12 @@ func (d *Decompressor) Extract(ctx context.Context, destDir string) error {
 // extracted and moved; when prefix is auto-detected (single_dir: true) the
 // common top-level directory is flattened into destDir.
 func (d *Decompressor) extractWithSingleDir(ctx context.Context, prefix string, sel *innerSelector, destDir string) error {
-	tmpDir, err := os.MkdirTemp("", "updater-extract-*")
+	if err := os.MkdirAll(destDir, 0o755); err != nil {
+		return fmt.Errorf("create dest dir: %w", err)
+	}
+	// Create the temp dir inside destDir so the subsequent os.Rename stays on
+	// the same filesystem and avoids a cross-device copy.
+	tmpDir, err := os.MkdirTemp(destDir, ".updater-extract-*")
 	if err != nil {
 		return fmt.Errorf("create temp dir: %w", err)
 	}
@@ -194,7 +199,7 @@ func (d *Decompressor) extractWithSingleDir(ctx context.Context, prefix string, 
 		"dest", destDir,
 		"single_dir", d.cfg.SingleDir.String(),
 		"prefix", prefix,
-		"reason", "single_dir enabled, extract to temp then move prefix subtree",
+		"reason", "single_dir enabled, extract to temp dir inside dest then move prefix subtree",
 		"result", "single_dir",
 	)
 
@@ -221,7 +226,12 @@ func (d *Decompressor) extractWithSingleDir(ctx context.Context, prefix string, 
 // top-level directory) at the archive root, collapses its contents into destDir
 // (mirroring updater-rpc's getPrefixDir() behaviour, gap #12).
 func (d *Decompressor) extractWithSingleDirAuto(ctx context.Context, sel *innerSelector, destDir string) error {
-	tmpDir, err := os.MkdirTemp("", "updater-extract-*")
+	if err := os.MkdirAll(destDir, 0o755); err != nil {
+		return fmt.Errorf("create dest dir: %w", err)
+	}
+	// Create the temp dir inside destDir so the subsequent os.Rename stays on
+	// the same filesystem and avoids a cross-device copy.
+	tmpDir, err := os.MkdirTemp(destDir, ".updater-extract-*")
 	if err != nil {
 		return fmt.Errorf("create temp dir: %w", err)
 	}
@@ -230,7 +240,7 @@ func (d *Decompressor) extractWithSingleDirAuto(ctx context.Context, sel *innerS
 	d.log().Info("extraction mode",
 		"dest", destDir,
 		"single_dir", "true",
-		"reason", "single_dir enabled, extract to temp then flatten single top dir",
+		"reason", "single_dir enabled, extract to temp dir inside dest then flatten single top dir",
 		"result", "single_dir",
 	)
 
