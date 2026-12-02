@@ -13,8 +13,8 @@ func TestSafePath(t *testing.T) {
 		dest   string
 		want   bool
 	}{
-		{"/tmp/dest/hello.txt", "/tmp/dest", true},
-		{"/tmp/dest/sub/hello.txt", "/tmp/dest", true},
+		{filepath.Join("/tmp/dest", "hello.txt"), "/tmp/dest", true},
+		{filepath.Join("/tmp/dest", "sub", "hello.txt"), "/tmp/dest", true},
 		{"/tmp/other/hello.txt", "/tmp/dest", false},
 		{"/tmp/dest../../etc/evil", "/tmp/dest", false},
 		{"/tmp/dest", "/tmp/dest", false}, // exact match is not safe (no trailing separator)
@@ -247,8 +247,8 @@ func TestCopyDir_SymlinkRelative(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Readlink nested-link.txt: %v", err)
 	}
-	if target != "../target.txt" {
-		t.Errorf("nested-link.txt target = %q, want %q", target, "../target.txt")
+	if target != filepath.FromSlash("../target.txt") {
+		t.Errorf("nested-link.txt target = %q, want %q", target, filepath.FromSlash("../target.txt"))
 	}
 }
 

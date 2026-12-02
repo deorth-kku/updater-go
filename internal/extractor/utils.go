@@ -11,8 +11,11 @@ import (
 )
 
 // safePath checks if target is safely within dest (prevents path traversal).
+// dest is normalized with filepath.Clean so that forward-slash paths from
+// config files (e.g. "D:/temp/nv" on Windows) compare consistently with the
+// filepath.Join-normalized target.
 func safePath(target, dest string) bool {
-	dest = strings.TrimRight(dest, string(os.PathSeparator)) + string(os.PathSeparator)
+	dest = filepath.Clean(dest) + string(os.PathSeparator)
 	return strings.HasPrefix(target, dest)
 }
 

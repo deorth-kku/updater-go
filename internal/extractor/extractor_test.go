@@ -123,6 +123,9 @@ func writeTarXzGo(t *testing.T, path string, contents map[string]string) {
 // writeSevenZGo creates a 7z archive using the system 7z command.
 func writeSevenZGo(t *testing.T, path string, contents map[string]string) {
 	t.Helper()
+	if _, err := exec.LookPath("7z"); err != nil {
+		t.Skip("7z binary not found on PATH")
+	}
 	srcDir, err := os.MkdirTemp("", "write7z-*")
 	if err != nil {
 		t.Fatal(err)
@@ -367,6 +370,9 @@ func TestSevenZExtractor_SkipFilter(t *testing.T) {
 // writeSfxGo creates an SFX executable using the system 7z command.
 func writeSfxGo(t *testing.T, path string, contents map[string]string) {
 	t.Helper()
+	if _, err := exec.LookPath("7z"); err != nil {
+		t.Skip("7z binary not found on PATH")
+	}
 	srcDir, err := os.MkdirTemp("", "writesfx-*")
 	if err != nil {
 		t.Fatal(err)
@@ -1093,8 +1099,8 @@ func TestTarGzExtractor_Symlink_Dangling(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Readlink(dangling): %v", err)
 	}
-	if target != "../nonexistent_target" {
-		t.Errorf("symlink target = %q, want %q", target, "../nonexistent_target")
+	if target != filepath.FromSlash("../nonexistent_target") {
+		t.Errorf("symlink target = %q, want %q", target, filepath.FromSlash("../nonexistent_target"))
 	}
 }
 
